@@ -61,16 +61,19 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
         var skippedCount = 0;
         var generatedFilesCount = 0;
 
-        foreach (var sourceItem in Sources)
+        var results = new ProcessingResult[Sources.Length];
+        Parallel.For(0, Sources.Length, i => results[i] = ProcessSourceFile(Sources[i].ItemSpec, globalUsings));
+
+        for (var i = 0; i < Sources.Length; i++)
         {
-            var sourcePath = sourceItem.ItemSpec;
-            var result = ProcessSourceFile(sourcePath, globalUsings);
-            
+            var sourceItem = Sources[i];
+            var result = results[i];
+
             if (result.Status == ProcessingStatus.Processed)
                 processedSourceFiles.Add(sourceItem);
-            
+
             UpdateCounters(result.Status, ref processedCount, ref skippedCount, ref generatedFilesCount);
-            AddToGeneratedFiles(result, sourcePath, generatedFiles, fileMappings);
+            AddToGeneratedFiles(result, sourceItem.ItemSpec, generatedFiles, fileMappings);
         }
 
         GeneratedFiles = generatedFiles.ToArray();

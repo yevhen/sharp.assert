@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sped up the build-time rewriter on large test projects by loading its metadata references once and rewriting source files in parallel. Rewritten output is unchanged.
+
 ## 2.0.0
 
 - **Breaking change:** Restored C# short-circuit evaluation for assertion `&&` operators, including async, dynamic, local-function, and pattern expressions. Conditions after the first false operand no longer run. Null and type guards keep their native behavior.
