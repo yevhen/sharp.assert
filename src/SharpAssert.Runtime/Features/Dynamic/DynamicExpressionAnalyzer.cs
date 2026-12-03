@@ -15,7 +15,7 @@ static class DynamicExpressionAnalyzer
         var leftValue = left();
         var rightValue = right();
 
-        var comparisonResult = NativeOperators.Evaluate(op, leftValue, rightValue);
+        var comparisonResult = EvaluateWithOperators(op, leftValue, rightValue);
 
         if (comparisonResult)
             return new AssertionEvaluationResult(context, new ValueEvaluationResult(context.Expression, true, typeof(bool)));
@@ -35,5 +35,26 @@ static class DynamicExpressionAnalyzer
         var value = condition();
         var result = new ValueEvaluationResult(context.Expression, value, typeof(bool));
         return new AssertionEvaluationResult(context, result);
+    }
+
+    static bool EvaluateWithOperators(BinaryOp op, object? leftValue, object? rightValue)
+    {
+        try
+        {
+            return op switch
+            {
+                BinaryOp.Eq => (dynamic?)leftValue == (dynamic?)rightValue,
+                BinaryOp.Ne => (dynamic?)leftValue != (dynamic?)rightValue,
+                BinaryOp.Lt => (dynamic?)leftValue < (dynamic?)rightValue,
+                BinaryOp.Le => (dynamic?)leftValue <= (dynamic?)rightValue,
+                BinaryOp.Gt => (dynamic?)leftValue > (dynamic?)rightValue,
+                BinaryOp.Ge => (dynamic?)leftValue >= (dynamic?)rightValue,
+                _ => false
+            };
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

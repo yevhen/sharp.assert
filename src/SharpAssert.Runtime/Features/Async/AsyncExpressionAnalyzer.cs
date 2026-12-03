@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Globalization;
+using System.Numerics;
 using System.Linq.Expressions;
 using SharpAssert.Core;
 using SharpAssert.Features.Shared;
@@ -9,11 +11,34 @@ class AsyncExpressionAnalyzer
 {
     static bool EvaluateBinaryComparison(BinaryOp op, object? leftValue, object? rightValue) =>
         IsNumber(leftValue) && IsNumber(rightValue)
-            ? NativeOperators.Evaluate(op, leftValue, rightValue)
+            ? CompareNumbers(op, leftValue!, rightValue!)
             : EvaluateWithEquals(op, leftValue, rightValue);
 
     static bool IsNumber(object? value) =>
-        value is sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal;
+        value is sbyte or byte or short or ushort or int or uint or long or ulong or char or float or double or decimal;
+
+    static bool CompareNumbers(BinaryOp op, object leftValue, object rightValue)
+    {
+        var left = CharAsCode(leftValue);
+        var right = CharAsCode(rightValue);
+
+        return left is float or double || right is float or double
+            ? Compare(op, Convert.ToDouble(left, CultureInfo.InvariantCulture), Convert.ToDouble(right, CultureInfo.InvariantCulture))
+            : Compare(op, Convert.ToDecimal(left, CultureInfo.InvariantCulture), Convert.ToDecimal(right, CultureInfo.InvariantCulture));
+    }
+
+    static object CharAsCode(object value) => value is char letter ? (int)letter : value;
+
+    static bool Compare<T>(BinaryOp op, T left, T right) where T : IComparisonOperators<T, T, bool> => op switch
+    {
+        BinaryOp.Eq => left == right,
+        BinaryOp.Ne => left != right,
+        BinaryOp.Lt => left < right,
+        BinaryOp.Le => left <= right,
+        BinaryOp.Gt => left > right,
+        BinaryOp.Ge => left >= right,
+        _ => false
+    };
 
     static bool EvaluateWithEquals(BinaryOp op, object? leftValue, object? rightValue) => op switch
     {

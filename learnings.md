@@ -103,7 +103,7 @@ This document is organized by topic to consolidate key learnings about the proje
 
 - DateTimeOffset equivalency needs a native `==` comparer: the dependency's built-in comparer compares local clock values and ignores sub-millisecond differences. Put explicit custom comparers before the default so `EqualsExact` can compare offsets.
 - Unordered equivalency must not use the dependency's `IgnoreCollectionOrder` matching: it keys items by settable simple properties only, so get-only objects all get the type name as key and only the first pair is compared. Pair items by full deep comparison instead.
-- Awaited binary comparisons receive boxed operands: `Equals` and `Comparer.Default` treat a boxed `long` and `int` as different types. Use native operators for two numbers, and keep `Equals` for other values to match the synchronous path, where `==` on a class with its own `Equals` passes.
+- Awaited binary comparisons receive boxed operands: `Equals` and `Comparer.Default` treat a boxed `long` and `int` as different types. Compare two numbers (including `char`) as `decimal`, or as `double` when one is `float`/`double`; `dynamic` operators fail for `ulong` with `int` and the binder error became a silent false. Keep `Equals` for other values to match the synchronous path, where `==` on a class with its own `Equals` passes.
 
 - Nullable equivalency selectors use generic overloads. The legacy non-generic signatures use nullable-oblivious annotations: `Expression<Func<T, object?>>` would cause CS8620 for existing `Expression<Func<T, object>>` variables. Keep nullable warnings enabled and test both forms. For a generic selector, unwrap only conversion nodes; a unary operation such as `-item.Id` is not a member selector.
 

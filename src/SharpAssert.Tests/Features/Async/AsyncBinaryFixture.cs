@@ -53,6 +53,51 @@ public class AsyncBinaryFixture : TestBase
         }
 
         [Test]
+        public async Task Should_compare_unsigned_long_with_int_constant()
+        {
+            async Task<ulong> Size() { await Task.Yield(); return 5UL; }
+
+            Assert(await Size() == 5);
+        }
+
+        [Test]
+        public async Task Should_order_unsigned_long_against_int_constant()
+        {
+            async Task<ulong> Size() { await Task.Yield(); return 5UL; }
+
+            Assert(await Size() > 0);
+        }
+
+        [Test]
+        public async Task Should_compare_char_with_its_code()
+        {
+            async Task<char> Letter() { await Task.Yield(); return 'a'; }
+
+            Assert(await Letter() == 97);
+        }
+
+        [Test]
+        public async Task Should_not_treat_nan_as_equal_to_itself()
+        {
+            async Task<double> Ratio() { await Task.Yield(); return double.NaN; }
+
+            Assert(await Ratio() != double.NaN);
+        }
+
+        [Test]
+        public async Task Should_fail_when_different_number_types_differ()
+        {
+            async Task<long> NextId() { await Task.Yield(); return 101L; }
+
+            var expected = BinaryComparison(
+                "await NextId() == 102",
+                Equal,
+                Comparison(101L, 102));
+
+            await AssertFailsAsync(async () => Assert(await NextId() == 102), expected);
+        }
+
+        [Test]
         public async Task Should_compare_objects_with_their_equals()
         {
             async Task<Point> Origin() { await Task.Yield(); return new Point(0, 0); }
