@@ -20,7 +20,7 @@ public class NullableTypeFixture : TestBase
                 "nullableValue == nonNullValue",
                 Equal,
                 NullableComparison(
-                    Operand(nullableValue, typeof(int?)), 
+                    Operand(nullableValue, typeof(int?)),
                     Operand(nonNullValue, typeof(int?)), // Lifted to nullable
                     null, 42,
                     true, false,
@@ -39,7 +39,7 @@ public class NullableTypeFixture : TestBase
                 "nullableValue == nonNullValue",
                 Equal,
                 NullableComparison(
-                    Operand(nullableValue, typeof(int?)), 
+                    Operand(nullableValue, typeof(int?)),
                     Operand(nonNullValue, typeof(int?)), // Lifted
                     42, 24,
                     false, false,
@@ -58,7 +58,7 @@ public class NullableTypeFixture : TestBase
                 "nullableBool == regularBool",
                 Equal,
                 NullableComparison(
-                    Operand(nullableBool, typeof(bool?)), 
+                    Operand(nullableBool, typeof(bool?)),
                     Operand(regularBool, typeof(bool?)), // Lifted
                     null, true,
                     true, false,
@@ -77,7 +77,7 @@ public class NullableTypeFixture : TestBase
                 "nullableDate == regularDate",
                 Equal,
                 NullableComparison(
-                    Operand(nullableDate, typeof(DateTime?)), 
+                    Operand(nullableDate, typeof(DateTime?)),
                     Operand(regularDate, typeof(DateTime?)), // Lifted
                     null, regularDate,
                     true, false,
@@ -102,7 +102,7 @@ public class NullableTypeFixture : TestBase
         public void Should_render_nullable_int_null()
         {
             var result = NullableComparison(
-                Operand(null, typeof(int?)), 
+                Operand(null, typeof(int?)),
                 Operand(42, typeof(int)),
                 null, 42,
                 true, false,
@@ -117,7 +117,7 @@ public class NullableTypeFixture : TestBase
         public void Should_render_nullable_int_value()
         {
             var result = NullableComparison(
-                Operand(42, typeof(int?)), 
+                Operand(42, typeof(int?)),
                 Operand(24, typeof(int)),
                 42, 24,
                 false, false,

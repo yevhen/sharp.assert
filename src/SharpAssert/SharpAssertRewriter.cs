@@ -734,7 +734,7 @@ class SharpAssertSyntaxRewriter(SemanticModel semanticModel, string absoluteFile
     {
         var targetMethod = CreateTargetMethodAccess();
         var arguments = CreateInvocationArguments(lambdaExpression, data);
-        
+
         return SyntaxFactory.InvocationExpression(targetMethod)
             .WithArgumentList(SyntaxFactory.ArgumentList(arguments));
     }

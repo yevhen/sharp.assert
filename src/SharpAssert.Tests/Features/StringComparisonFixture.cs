@@ -92,7 +92,7 @@ public class StringComparisonFixture : TestBase
             var longPart = new string('A', 1000);
             var actual = longPart + "X";
             var expected = longPart + "Y";
-            
+
             var diff = InlineDiff(
                 Segment(StringDiffOperation.Unchanged, longPart + "..."));
 
@@ -172,7 +172,7 @@ public class StringComparisonFixture : TestBase
             Operand(right, typeof(string)),
             left,
             right,
-            diff!); 
+            diff!);
 
     static InlineStringDiff InlineDiff(params DiffSegment[] segments) => new(segments);
 

@@ -1,3 +1,3 @@
 using System.Runtime.CompilerServices;
 
- [assembly: InternalsVisibleTo("SharpAssert.Tests")]
+[assembly: InternalsVisibleTo("SharpAssert.Tests")]

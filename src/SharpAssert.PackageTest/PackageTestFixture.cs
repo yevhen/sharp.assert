@@ -50,13 +50,13 @@ public class PackageTestFixture
         Assert(isTrue);
         Assert(!false);
     }
-    
+
     [Test]
     public void Should_rewrite_string_operations()
     {
         var name = "test";
         var expected = "test";
-        
+
         Assert(name == expected);
         Assert(name.Length > 0);
         Assert(!string.IsNullOrEmpty(name));
@@ -154,12 +154,12 @@ public class PackageTestFixture
     {
         string? nullValue = null;
         string nonNullValue = "test";
-        
+
         Assert(nonNullValue != null);
-        
+
         var ex = Throws<SharpAssertionException>(() =>
             Assert(nullValue != null));
-            
+
         ex.Message.Should().Contain("nullValue != null");
         ex.Message.Should().Contain("null");
     }

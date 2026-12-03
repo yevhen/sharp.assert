@@ -10,7 +10,7 @@ class ObjectComparer : IOperandComparer
 {
     const int MaxObjectDifferences = 20;
     const int MaxPropertiesDisplayed = 5;
-    
+
     public bool CanCompare(object? leftValue, object? rightValue) =>
         IsObject(leftValue) || IsObject(rightValue);
 

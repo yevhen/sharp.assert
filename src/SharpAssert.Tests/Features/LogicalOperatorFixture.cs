@@ -16,7 +16,7 @@ public class LogicalOperatorFixture : TestBase
         {
             var left = true;
             var right = false;
-            
+
             var expected = Logical(
                 "left && right",
                 LogicalOperator.AndAlso,

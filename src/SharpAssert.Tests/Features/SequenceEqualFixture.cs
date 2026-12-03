@@ -97,8 +97,8 @@ public class SequenceEqualFixture : TestBase
         public void Should_render_unified_diff()
         {
             var result = SequenceEqual(
-                new[] { 1, 2, 3 }, 
-                new[] { 1, 2, 4 }, 
+                new[] { 1, 2, 3 },
+                new[] { 1, 2, 4 },
                 false,
                 diffs: [
                     DiffLine(SequenceDiffOperation.Context, 0, 1),
@@ -118,8 +118,8 @@ public class SequenceEqualFixture : TestBase
         public void Should_render_length_mismatch()
         {
             var result = SequenceEqual(
-                new[] { 1 }, 
-                new[] { 1, 2 }, 
+                new[] { 1 },
+                new[] { 1, 2 },
                 false,
                 lengthMismatch: LengthMismatch(2, 1, [1], [1, 2]));
 
@@ -135,8 +135,8 @@ public class SequenceEqualFixture : TestBase
         public void Should_render_custom_comparer_notice()
         {
             var result = SequenceEqual(
-                new[] { "A" }, 
-                new[] { "B" }, 
+                new[] { "A" },
+                new[] { "B" },
                 true, // HasComparer
                 diffs: [
                     DiffLine(SequenceDiffOperation.Removed, 0, "A"),
@@ -155,10 +155,10 @@ public class SequenceEqualFixture : TestBase
         public void Should_render_truncated_diff()
         {
             var result = SequenceEqual(
-                new object(), 
-                new object(), 
+                new object(),
+                new object(),
                 false,
-                diffs: [ DiffLine(SequenceDiffOperation.Context, 0, 1) ],
+                diffs: [DiffLine(SequenceDiffOperation.Context, 0, 1)],
                 truncated: true);
 
             AssertRendersExactly(result,
@@ -170,8 +170,8 @@ public class SequenceEqualFixture : TestBase
     }
 
     static SequenceEqualComparisonResult SequenceEqual(
-        object? left, 
-        object? right, 
+        object? left,
+        object? right,
         bool hasComparer,
         SequenceLengthMismatch? lengthMismatch = null,
         SequenceDiffLine[]? diffs = null,

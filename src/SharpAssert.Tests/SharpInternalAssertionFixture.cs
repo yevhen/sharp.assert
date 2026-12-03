@@ -31,10 +31,10 @@ public class SharpInternalAssertionFixture : TestBase
         var x = 1;
         var y = 2;
         var exception = NUnit.Framework.Assert.Throws<SharpAssertionException>(() => Assert(x == y, "Custom error"));
-        
+
         exception.Result!.Context.Message.Should().Be("Custom error");
         exception.Result.Result.Should().BeEquivalentTo(
-            BinaryComparison("x == y", Equal, Comparison(1, 2)), 
+            BinaryComparison("x == y", Equal, Comparison(1, 2)),
             options => options.RespectingRuntimeTypes());
     }
 

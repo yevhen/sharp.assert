@@ -33,7 +33,7 @@ record StringComparisonResult(
                 foreach (var line in (RightText ?? string.Empty).Split('\n'))
                     lines.Add(new RenderedLine(1, line));
             }
-            
+
             lines.AddRange(Diff.Render());
         }
 

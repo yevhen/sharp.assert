@@ -13,7 +13,7 @@ public class LinqOperationsFixture : TestBase
         public void Should_handle_Contains_failure()
         {
             var items = new[] { 1, 2, 3 };
-            
+
             var expected = Formatted("items.Contains(999)",
                 "Contains failed: searched for 999 in [1, 2, 3]",
                 "Count: 3");
@@ -25,7 +25,7 @@ public class LinqOperationsFixture : TestBase
         public void Should_handle_Any_failure()
         {
             var items = new[] { 1, 2, 3 };
-            
+
             var expected = Formatted("items.Any(x => x > 10)",
                 "Any failed: no items matched x => x > 10 in [1, 2, 3]");
 
@@ -36,7 +36,7 @@ public class LinqOperationsFixture : TestBase
         public void Should_handle_All_failure()
         {
             var items = new[] { -1, 0, 1, 2 };
-            
+
             var expected = Formatted("items.All(x => x > 0)",
                 "All failed: first item -1 did not match x => x > 0");
 
@@ -47,7 +47,7 @@ public class LinqOperationsFixture : TestBase
         public void Should_handle_empty_Any()
         {
             var empty = Array.Empty<int>();
-            
+
             var expected = Formatted("empty.Any()",
                 "Any failed: collection is empty");
 

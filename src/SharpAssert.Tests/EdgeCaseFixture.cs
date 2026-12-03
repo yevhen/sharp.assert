@@ -31,7 +31,7 @@ public class EdgeCaseFixture : TestBase
         public void Should_handle_simple_boolean_property_false()
         {
             var obj = new TestObject { IsValid = false };
-            
+
             var expected = Value("obj.IsValid", false, typeof(bool));
 
             AssertFails(() => Assert(obj.IsValid), expected);
@@ -41,7 +41,7 @@ public class EdgeCaseFixture : TestBase
         public void Should_handle_simple_boolean_method_call_false()
         {
             var obj = new TestObject { IsValid = false };
-            
+
             // No arguments -> ValueEvaluationResult
             var expected = Value("obj.GetValidationResult()", false, typeof(bool));
 
@@ -96,7 +96,7 @@ public class EdgeCaseFixture : TestBase
 
             // TestHelpers.NonComparableClass overrides ToString() => Name!
             // So "A" and "B"
-            
+
             AssertRendersExactly(result,
                 "ReferenceEquals(objA, objB)",
                 "Argument[0]: A",

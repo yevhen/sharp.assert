@@ -8,7 +8,7 @@ static class StringDiffer
 {
     const int MaxStringLength = 1000;
     const int MaxDiffLines = 50;
-    
+
     public static StringDiff FormatDiff(string? left, string? right)
     {
         if (left == null || right == null)
@@ -49,15 +49,15 @@ static class StringDiffer
         if (value == null) return "null";
         return $"\"{value}\"";
     }
-    
+
     static string TruncateString(string input)
     {
         if (input.Length <= MaxStringLength) return input;
         return input.Substring(0, MaxStringLength) + "...";
     }
-    
+
     static bool IsMultiline(string input) => input.Contains('\n');
-    
+
     static IReadOnlyList<DiffSegment> GenerateInlineDiffSegments(string left, string right)
     {
         var differ = new Differ();
@@ -106,7 +106,7 @@ static class StringDiffer
         if (position < source.Length)
             segments.Add(new DiffSegment(StringDiffOperation.Unchanged, source.Substring(position)));
     }
-    
+
     static IReadOnlyList<TextDiffLine> GenerateMultilineDiffLines(string left, string right)
     {
         var diffBuilder = new InlineDiffBuilder(new Differ());

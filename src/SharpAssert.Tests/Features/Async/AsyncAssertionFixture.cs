@@ -19,7 +19,7 @@ public class AsyncAssertionFixture : TestBase
         public async Task Should_show_false_for_failed_async()
         {
             var expected = Value("await GetFalseAsync()", false, typeof(bool));
-            
+
             await AssertFailsAsync(async () => Assert(await GetFalseAsync()), expected);
         }
 

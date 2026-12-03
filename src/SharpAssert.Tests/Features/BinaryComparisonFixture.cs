@@ -15,8 +15,8 @@ public class BinaryComparisonFixture : TestBase
 
         int GetValue()
         {
-            callCount++; 
-            return callCount * 10; 
+            callCount++;
+            return callCount * 10;
         }
 
         [Test]
@@ -217,16 +217,16 @@ public class BinaryComparisonFixture : TestBase
                 "Left:  null",
                 "Right: null");
         }
-        
+
         [Test]
         public void Should_render_complex_types()
         {
-             // ValueFormatter calls ToString()
-             var obj = new { Id = 1 };
-             var result = Comparison(obj, obj);
-             AssertRendersExactly(result,
-                 $"Left:  {obj}",
-                 $"Right: {obj}");
+            // ValueFormatter calls ToString()
+            var obj = new { Id = 1 };
+            var result = Comparison(obj, obj);
+            AssertRendersExactly(result,
+                $"Left:  {obj}",
+                $"Right: {obj}");
         }
     }
 

@@ -319,7 +319,7 @@ public class CoreAssertionFixture : TestBase
         [Test]
         public void Throws_should_fail_when_wrong_type_thrown()
         {
-            NUnit.Framework.Assert.Throws<SharpAssertionException>(() => 
+            NUnit.Framework.Assert.Throws<SharpAssertionException>(() =>
                 Throws<NullReferenceException>(() => throw new ArgumentException()));
         }
 
@@ -333,7 +333,7 @@ public class CoreAssertionFixture : TestBase
 
             AssertFails(() => Assert(result), expected);
             AssertPasses(() => Assert(!result));
-            
+
             NUnit.Framework.Assert.Throws<InvalidOperationException>(() => _ = result.Exception);
         }
     }
@@ -366,7 +366,7 @@ public class CoreAssertionFixture : TestBase
         [Test]
         public async Task ThrowsAsync_should_pass_when_expected_exception()
         {
-            var result = await ThrowsAsync<InvalidOperationException>(async () => 
+            var result = await ThrowsAsync<InvalidOperationException>(async () =>
             {
                 await Task.Yield();
                 throw new InvalidOperationException();
@@ -379,7 +379,7 @@ public class CoreAssertionFixture : TestBase
         [Test]
         public async Task ThrowsAsync_should_fail_wrong_type()
         {
-            var action = async () => await ThrowsAsync<NullReferenceException>(async () => 
+            var action = async () => await ThrowsAsync<NullReferenceException>(async () =>
             {
                 await Task.Yield();
                 throw new ArgumentException();

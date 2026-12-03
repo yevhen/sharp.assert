@@ -15,10 +15,10 @@ public class ObjectComparisonFixture : TestBase
     {
         public string Name { get; init; } = "";
         public int Age { get; init; }
-        
-        public override bool Equals(object? obj) => 
+
+        public override bool Equals(object? obj) =>
             obj is PersonWithCustomEquals other && Name == other.Name;
-            
+
         public override int GetHashCode() => Name.GetHashCode();
     }
 
@@ -30,12 +30,12 @@ public class ObjectComparisonFixture : TestBase
         {
             var obj1 = new Person("Alice", 25);
             var obj2 = new Person("Bob", 30);
-            
-            var expected = BinaryComparison("obj1 == obj2", Equal, 
-                ObjectComparison(obj1, obj2, 
+
+            var expected = BinaryComparison("obj1 == obj2", Equal,
+                ObjectComparison(obj1, obj2,
                     Diff("Name", "Alice", "Bob"),
                     Diff("Age", "25", "30")));
-            
+
             AssertFails(() => Assert(obj1 == obj2), expected);
         }
 
@@ -121,9 +121,9 @@ public class ObjectComparisonFixture : TestBase
         {
             // Simulate truncation
             var result = new ObjectComparisonResult(
-                Operand(new object()), 
-                Operand(new object()), 
-                [Diff("Prop1", "A", "B")], 
+                Operand(new object()),
+                Operand(new object()),
+                [Diff("Prop1", "A", "B")],
                 TruncatedCount: 5);
 
             AssertRendersExactly(result,

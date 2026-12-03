@@ -12,7 +12,7 @@ static class SequenceEqualComparer
     const int MaxSequencePreview = 20;
     const int MaxDiffLines = 50;
     const int ContextLinesBefore = 3;
-    
+
     public static SequenceEqualComparisonResult BuildResult(MethodCallExpression methodCall, Func<Expression, object?> getValue)
     {
         var firstSequence = getValue(methodCall.Object ?? methodCall.Arguments[0]);
@@ -37,7 +37,7 @@ static class SequenceEqualComparer
                 false,
                 $"SequenceEqual failed: value unavailable ({error})");
         }
-        
+
         if (firstSequence is not IEnumerable firstEnum || secondSequence is not IEnumerable secondEnum)
         {
             return new SequenceEqualComparisonResult(
@@ -85,14 +85,14 @@ static class SequenceEqualComparer
             diffLines,
             truncated);
     }
-    
+
     static List<object?> MaterializeSequence(IEnumerable sequence) => sequence.Cast<object?>().ToList();
 
     static SequenceLengthMismatch BuildLengthMismatch(List<object?> first, List<object?> second)
     {
         return new SequenceLengthMismatch(second.Count, first.Count, BuildSequencePreview(first), BuildSequencePreview(second));
     }
-    
+
     static IReadOnlyList<SequenceDiffLine> BuildUnifiedDiff(List<object?> first, List<object?> second, out bool truncated)
     {
         var firstStrings = first.Select(FormatValue).ToArray();
@@ -120,7 +120,7 @@ static class SequenceEqualComparer
         var slice = truncated ? diffLines.Take(MaxDiffLines) : diffLines;
         return slice.Select(line => ToDiffLine(line, firstValues, secondValues)).ToList();
     }
-    
+
     static List<string> GenerateUnifiedDiffLines(string[] first, string[] second, DiffResult diffResult)
     {
         var lines = new List<string>();
@@ -158,7 +158,7 @@ static class SequenceEqualComparer
     {
         if (sequence.Count == 0)
             return [];
-        
+
         var preview = sequence.Take(MaxSequencePreview - 1).ToList();
 
         if (sequence.Count > MaxSequencePreview - 1)
@@ -166,7 +166,7 @@ static class SequenceEqualComparer
 
         return preview;
     }
-    
+
     static string FormatValue(object? value) => ValueFormatter.Format(value);
 
     static SequenceDiffLine ToDiffLine(string line, IReadOnlyList<object?> firstValues, IReadOnlyList<object?> secondValues)
