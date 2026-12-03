@@ -32,10 +32,10 @@ sealed class UnorderedCollectionComparer : BaseTypeComparer
             CompareLeftovers(parms, actual.index, actual.item, expected.item);
 
         foreach (var (item, index) in unmatchedActual.Skip(unmatchedExpected.Count))
-            AddUnmatched(parms, index, item, null);
+            AddUnmatched(parms, index, new UnmatchedItemDifference(UnmatchedItem.Extra) { Object1 = item, Object1Value = NiceString(item) });
 
         foreach (var (item, index) in unmatchedExpected.Skip(unmatchedActual.Count))
-            AddUnmatched(parms, index, null, item);
+            AddUnmatched(parms, index, new UnmatchedItemDifference(UnmatchedItem.Missing) { Object2 = item, Object2Value = NiceString(item) });
     }
 
     void CompareLeftovers(CompareParms parms, int index, object? actual, object? expected) =>
@@ -59,15 +59,11 @@ sealed class UnorderedCollectionComparer : BaseTypeComparer
     static bool AreEquivalent(ComparisonConfig config, object? actual, object? expected) =>
         new CompareLogic(config).Compare(actual, expected).AreEqual;
 
-    void AddUnmatched(CompareParms parms, int index, object? actual, object? expected) =>
-        AddDifference(parms.Result, new Difference
-        {
-            ParentObject1 = parms.ParentObject1,
-            ParentObject2 = parms.ParentObject2,
-            PropertyName = $"{parms.BreadCrumb}[{index}]",
-            Object1Value = NiceString(actual),
-            Object2Value = NiceString(expected),
-            Object1 = actual,
-            Object2 = expected
-        });
+    void AddUnmatched(CompareParms parms, int index, UnmatchedItemDifference difference)
+    {
+        difference.ParentObject1 = parms.ParentObject1;
+        difference.ParentObject2 = parms.ParentObject2;
+        difference.PropertyName = $"{parms.BreadCrumb}[{index}]";
+        AddDifference(parms.Result, difference);
+    }
 }

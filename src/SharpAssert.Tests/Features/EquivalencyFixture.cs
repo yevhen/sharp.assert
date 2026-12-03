@@ -147,6 +147,15 @@ public class EquivalencyFixture : TestBase
         }
 
         [Test]
+        public void Should_add_one_unordered_comparer_when_called_twice()
+        {
+            var config = new EquivalencyConfig<Money[]>().WithoutStrictOrdering().WithoutStrictOrdering();
+
+            config.ComparisonConfig.CustomComparers.Count(each => each is UnorderedCollectionComparer)
+                .Should().Be(1, "a second WithoutStrictOrdering() call must not add a second comparer");
+        }
+
+        [Test]
         public void Should_fail_when_collection_order_differs_by_default()
         {
             var actual = new Team { Name = "A", Members = ["Alice", "Bob", "Charlie"] };
@@ -461,6 +470,30 @@ public class EquivalencyFixture : TestBase
             var result = expectation.Evaluate(TestContext("test"));
 
             Rendered(result).Should().Contain("[1].Amount: expected \"3\", got \"2\"");
+        }
+
+        [Test]
+        public void Should_render_extra_unordered_item()
+        {
+            var actual = new[] { new Money(1, "USD"), new Money(2, "EUR") };
+            var expected = new[] { new Money(2, "EUR") };
+
+            var expectation = actual.IsEquivalentTo(expected, config => config.WithoutStrictOrdering());
+            var result = expectation.Evaluate(TestContext("test"));
+
+            Rendered(result).Should().Contain("[0]: extra item ");
+        }
+
+        [Test]
+        public void Should_render_missing_unordered_item_with_its_index_in_expected()
+        {
+            var actual = new[] { new Money(2, "EUR") };
+            var expected = new[] { new Money(2, "EUR"), new Money(1, "USD") };
+
+            var expectation = actual.IsEquivalentTo(expected, config => config.WithoutStrictOrdering());
+            var result = expectation.Evaluate(TestContext("test"));
+
+            Rendered(result).Should().Contain("[1]: missing item ").And.Contain("(index in expected)");
         }
 
         [Test]

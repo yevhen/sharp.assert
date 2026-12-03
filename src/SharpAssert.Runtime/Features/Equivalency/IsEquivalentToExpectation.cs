@@ -81,7 +81,7 @@ public sealed class IsEquivalentToExpectation<T> : Expectation
             lines.Add("Object differences:");
             foreach (var diff in differences.Take(20))
             {
-                lines.Add($"  {diff.PropertyName}: expected {FormatValue(diff.Object2Value)}, got {FormatValue(diff.Object1Value)}");
+                lines.Add($"  {Describe(diff)}");
             }
 
             if (differences.Count > 20)
@@ -90,6 +90,15 @@ public sealed class IsEquivalentToExpectation<T> : Expectation
 
         return lines;
     }
+
+    static string Describe(Difference diff) => diff switch
+    {
+        UnmatchedItemDifference { Kind: UnmatchedItem.Extra } =>
+            $"{diff.PropertyName}: extra item {FormatValue(diff.Object1Value)}",
+        UnmatchedItemDifference { Kind: UnmatchedItem.Missing } =>
+            $"{diff.PropertyName}: missing item {FormatValue(diff.Object2Value)} (index in expected)",
+        _ => $"{diff.PropertyName}: expected {FormatValue(diff.Object2Value)}, got {FormatValue(diff.Object1Value)}"
+    };
 
     static string FormatValue(object? value) => ValueFormatter.Format(value);
 }

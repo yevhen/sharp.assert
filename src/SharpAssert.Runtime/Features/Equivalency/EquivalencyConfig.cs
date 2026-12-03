@@ -163,7 +163,8 @@ public sealed class EquivalencyConfig<T>
     public EquivalencyConfig<T> WithoutStrictOrdering()
     {
         ComparisonConfig.IgnoreCollectionOrder = true;
-        ComparisonConfig.CustomComparers.Add(new UnorderedCollectionComparer());
+        if (!ComparisonConfig.CustomComparers.Any(comparer => comparer is UnorderedCollectionComparer))
+            ComparisonConfig.CustomComparers.Add(new UnorderedCollectionComparer());
         return this;
     }
 
