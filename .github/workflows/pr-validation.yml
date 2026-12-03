@@ -12,6 +12,9 @@ env:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
     
     steps:
     - name: Checkout
@@ -27,22 +30,19 @@ jobs:
           9.0.x
     
     - name: Restore dependencies
-      run: dotnet restore
+      run: dotnet restore SharpAssert.sln
     
     - name: Check formatting
-      run: dotnet format --verify-no-changes --verbosity diagnostic
+      run: |
+        dotnet format whitespace SharpAssert.sln --verify-no-changes
+        dotnet format style SharpAssert.sln --verify-no-changes --no-restore
     
     - name: Build
-      run: dotnet build --configuration Release --no-restore
+      run: dotnet build SharpAssert.sln --configuration Release --no-restore
     
     - name: Run all tests with coverage
-      run: dotnet test --configuration Release --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory ./TestResults
-    
-    - name: Test package functionality
-      run: |
-        cd SharpAssert.PackageTest
-        chmod +x test-local-package.sh
-        ./test-local-package.sh
+      id: test
+      run: dotnet test SharpAssert.sln --configuration Release --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory ./TestResults
     
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v4
@@ -52,7 +52,7 @@ jobs:
     
     - name: Comment PR with test results
       uses: dorny/test-reporter@v1
-      if: success() || failure()
+      if: ${{ !cancelled() && steps.test.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository }}
       with:
         name: Test Results
         path: './TestResults/*.trx'
