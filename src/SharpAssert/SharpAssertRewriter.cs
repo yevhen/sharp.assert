@@ -10,12 +10,12 @@ public static class SharpAssertRewriter
     const string NewLine = "\n";
     const int FirstLineNumber = 1;
 
-    public static string Rewrite(string source, string fileName) => Rewrite(source, fileName, null);
+    public static string Rewrite(string source, string fileName) => Rewrite(source, fileName, new RewriteOptions());
 
-    public static string Rewrite(string source, string fileName, string? globalUsings)
+    public static string Rewrite(string source, string fileName, RewriteOptions options)
     {
-        var syntaxTree = CSharpSyntaxTree.ParseText(source, path: fileName);
-        var semanticModel = CreateSemanticModel(syntaxTree, globalUsings);
+        var syntaxTree = CSharpSyntaxTree.ParseText(source, options.ParseOptions, fileName);
+        var semanticModel = CreateSemanticModel(syntaxTree, options);
         var absoluteFileName = GetAbsolutePath(fileName);
 
         var rewriter = new SharpAssertSyntaxRewriter(semanticModel, absoluteFileName, fileName);
@@ -36,14 +36,14 @@ public static class SharpAssertRewriter
         MetadataReference.CreateFromFile(typeof(Sharp).Assembly.Location)
     ];
 
-    static SemanticModel CreateSemanticModel(SyntaxTree syntaxTree, string? globalUsings)
+    static SemanticModel CreateSemanticModel(SyntaxTree syntaxTree, RewriteOptions options)
     {
         var compilation = CSharpCompilation.Create("RewriterAnalysis")
             .AddReferences(References)
             .AddSyntaxTrees(syntaxTree);
 
-        if (globalUsings is not null)
-            compilation = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText(globalUsings));
+        if (options.GlobalUsings is not null)
+            compilation = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText(options.GlobalUsings, options.ParseOptions));
 
         return compilation.GetSemanticModel(syntaxTree);
     }

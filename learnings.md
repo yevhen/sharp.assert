@@ -64,6 +64,10 @@ This document is organized by topic to consolidate key learnings about the proje
 
 - **Constant operands in generic helpers:** `AssertComparison<TLeft, TRight>` and `session.Record<T>` give a literal its natural type (`int`), so `ulong == 5` in the generated lambda is ambiguous (CS0034). Cast a constant operand to its `ConvertedType` at the comparison; keep the recorded value unchanged for diagnostics.
 
+- **Preprocessor symbols:** Parse each source with `$(DefineConstants)` as preprocessor symbols; without them an `Assert` inside `#if DEBUG` or `#if NET9_0_OR_GREATER` is disabled text and stays unrewritten. The SDK adds the implicit framework symbols after `PrepareForBuild`, so they are in `$(DefineConstants)` before `CoreCompile`. Split on `;`, `,` and space, as the `Csc` task does.
+- **LangVersion has no effect on rewriting:** Roslyn 4.8 knows C# 12 at most, and the parse tree and binding that the rewriter uses do not change with the language version, so the task does not use it.
+- **Task tests:** `SharpLambdaRewriteTaskFixture` runs the task in a temporary project folder with a silent `IBuildEngine` stub; the test project already references the MSBuild packages.
+
 - **Core Technology:** The rewriter is implemented using Roslyn's `CSharpSyntaxRewriter` to perform AST transformation.
 - **Invocation Detection:** Simple and fast identifier matching (`identifier.Identifier.ValueText == "Assert"`) is sufficient to find `Sharp.Assert` calls, avoiding the need for a full semantic model resolution in many cases.
 - **Lambda Creation:** `SyntaxFactory.ParenthesizedLambdaExpression()` is used to wrap the user's expression into a lambda (`() => ...`). The factory produces compact but functionally correct code.

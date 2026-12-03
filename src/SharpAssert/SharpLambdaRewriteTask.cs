@@ -1,4 +1,5 @@
 using Microsoft.Build.Framework;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace SharpAssert;
 
@@ -23,6 +24,7 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
     public string IntermediateDir { get; set; } = string.Empty;
     public string OutputDir { get; set; } = string.Empty;
     public string LangVersion { get; set; } = "latest";
+    public string DefineConstants { get; set; } = string.Empty;
 
     [Output]
     public ITaskItem[] GeneratedFiles { get; set; } = [];
@@ -53,7 +55,7 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
 
         EnsureDirectoryExists(OutputDir);
 
-        var globalUsings = ReadGlobalUsings();
+        var options = new RewriteOptions { GlobalUsings = ReadGlobalUsings(), ParseOptions = CreateParseOptions() };
         var generatedFiles = new List<ITaskItem>();
         var processedSourceFiles = new List<ITaskItem>();
         var fileMappings = new Dictionary<string, string>();
@@ -62,7 +64,7 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
         var generatedFilesCount = 0;
 
         var results = new ProcessingResult[Sources.Length];
-        Parallel.For(0, Sources.Length, i => results[i] = ProcessSourceFile(Sources[i].ItemSpec, globalUsings));
+        Parallel.For(0, Sources.Length, i => results[i] = ProcessSourceFile(Sources[i].ItemSpec, options));
 
         for (var i = 0; i < Sources.Length; i++)
         {
@@ -182,11 +184,15 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
         return path is null ? null : File.ReadAllText(path);
     }
 
-    ProcessingResult ProcessSourceFile(string sourcePath, string? globalUsings)
+    CSharpParseOptions CreateParseOptions() =>
+        CSharpParseOptions.Default.WithPreprocessorSymbols(
+            DefineConstants.Split([';', ',', ' '], StringSplitOptions.RemoveEmptyEntries));
+
+    ProcessingResult ProcessSourceFile(string sourcePath, RewriteOptions options)
     {
         try
         {
-            return ProcessSourceFileInternal(sourcePath, globalUsings);
+            return ProcessSourceFileInternal(sourcePath, options);
         }
         catch (Exception ex)
         {
@@ -196,7 +202,7 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
         }
     }
 
-    ProcessingResult ProcessSourceFileInternal(string sourcePath, string? globalUsings)
+    ProcessingResult ProcessSourceFileInternal(string sourcePath, RewriteOptions options)
     {
         var relativePath = Path.GetRelativePath(ProjectDir, sourcePath);
         LogDiagnostics($"Processing: {relativePath}");
@@ -217,7 +223,7 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
         var absoluteSourcePath = Path.GetFullPath(sourcePath);
         LogDiagnostics($"Using absolute path for rewriter: {absoluteSourcePath}");
 
-        var rewrittenContent = SharpAssertRewriter.Rewrite(sourceContent, absoluteSourcePath, globalUsings);
+        var rewrittenContent = SharpAssertRewriter.Rewrite(sourceContent, absoluteSourcePath, options);
         if (rewrittenContent == sourceContent)
         {
             LogDiagnostics($"No Assert calls found, skipping: {relativePath}");

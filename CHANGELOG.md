@@ -10,6 +10,7 @@
 - Fixed `Assert(size == 5)` with a `ulong` operand, which did not compile since 1.4.2 (`CS0034`). The rewriter now keeps the conversion that C# applies to a constant operand, also inside `&&` and `||` chains.
 - Sped up the build-time rewriter on large test projects by loading its metadata references once and rewriting source files in parallel. Rewritten output is unchanged.
 - Fixed a build that compiled the original sources without rewritten asserts. When every source file contained `Assert(`, MSBuild skipped the rewrite target as up to date, but still compiled again after a project file or reference change. The target now runs on every build, and the rewriter writes a generated file only when its content changes, so a build without changes does not compile again.
+- Fixed asserts inside `#if` blocks that were not rewritten, for example under `#if DEBUG` or `#if NET9_0_OR_GREATER`. The rewriter now parses sources with the project `DefineConstants`, so such asserts show the same diagnostics as other asserts.
 
 ## 2.0.0
 

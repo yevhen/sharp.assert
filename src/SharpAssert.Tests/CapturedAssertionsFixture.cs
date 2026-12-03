@@ -51,7 +51,7 @@ public class CapturedAssertionsFixture
     {
         var source = "using static SharpAssert.Sharp; class Sample { void Check(Func<int> next) { Assert(next() == 1 && next() == 2); } }";
 
-        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", "global using System;");
+        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", new RewriteOptions { GlobalUsings = "global using System;" });
 
         rewritten.Should().Contain("SharpInternal.AssertCaptured");
     }
@@ -156,7 +156,7 @@ public class CapturedAssertionsFixture
     {
         var source = "using static SharpAssert.Sharp; class Sample { void Check(int[] items) { Assert(items.All(x => x > 0)); } }";
 
-        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", "global using System; global using System.Linq;");
+        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", new RewriteOptions { GlobalUsings = "global using System; global using System.Linq;" });
 
         rewritten.Should().Contain("SharpInternal.AssertAll");
     }
@@ -197,7 +197,7 @@ public class CapturedAssertionsFixture
     {
         var source = "using static SharpAssert.Sharp; class Sample { void Check(int[] items) { Assert(items.Any(item => item > 0)); } }";
 
-        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", "global using System; global using System.Linq;");
+        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", new RewriteOptions { GlobalUsings = "global using System; global using System.Linq;" });
 
         rewritten.Should().Contain("SharpInternal.AssertAny");
         rewritten.Should().NotContain("SharpInternal.AssertValue");
@@ -208,7 +208,7 @@ public class CapturedAssertionsFixture
     {
         var source = "using static SharpAssert.Sharp; class Sample { void Check(int[] items) { Assert(items.Any()); } }";
 
-        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", "global using System; global using System.Linq;");
+        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", new RewriteOptions { GlobalUsings = "global using System; global using System.Linq;" });
 
         rewritten.Should().Contain("SharpInternal.AssertAny");
         rewritten.Should().NotContain("SharpInternal.AssertValue");

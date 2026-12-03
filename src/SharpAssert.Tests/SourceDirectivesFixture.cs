@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace SharpAssert;
 
@@ -49,6 +50,28 @@ public class SourceDirectivesFixture
 
         rewritten.Should().Contain("// Source header").And.Contain("#define CHECK");
         RewrittenSource.LoadCheck(source)();
+    }
+
+    [Test]
+    public void Should_rewrite_assert_inside_block_of_defined_symbol()
+    {
+        var source = """
+            using static SharpAssert.Sharp;
+            public class Sample
+            {
+                public static void Check(int value)
+                {
+            #if CHECK
+                    Assert(value == 2);
+            #endif
+                }
+            }
+            """;
+        var options = new RewriteOptions { ParseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols("CHECK") };
+
+        var rewritten = SharpAssertRewriter.Rewrite(source, "Sample.cs", options);
+
+        rewritten.Should().Contain("SharpInternal.");
     }
 
     [Test]
