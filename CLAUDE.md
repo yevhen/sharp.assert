@@ -382,6 +382,7 @@ async\method: Suffix with `Async` =\> `GetDataAsync()`
 - Keep native C# short-circuit evaluation for assertion `&&` and `||`. Do not replace `&&` with `&`. Do not run skipped conditions to build diagnostics. Check complete failure messages, including indentation, through the public assertion API. Keep `README.md` and `MIGRATION.md` aligned when these semantics change.
 - C# lowers enum comparisons to numeric operands. Restore enum types for diagnostic values only. `ExprNode.IsExplicitNumericConversion` keeps explicit numeric casts numeric; it does not change the `ExprNode` constructor. Do not read operands again or change the comparison result.
 - Run `scripts/test-nunit-output.sh` to verify real NUnit 4.6.1/adapter 6.3.0 console output. Its intentional failure project is not part of the normal test solution.
+- The root folder has two solution files. Pass `SharpAssert.sln` to every `dotnet` command in CI. For a format check, use `dotnet format whitespace` and `dotnet format style`; full `dotnet format` reports analyzer changes on original sources that the build does not compile.
 
 - NEVER use underscores for private/internal members
 - NEVER create coverage reports on top level. Always specify subfolder under ./TestResults dir

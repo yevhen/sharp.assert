@@ -247,6 +247,8 @@ Assert(items.AllUnique(StringComparer.OrdinalIgnoreCase));
 Check how many items match a condition. Failures list the items that broke it:
 
 ```csharp
+using SharpAssert;   // quantifiers are in SharpAssert, not SharpAssert.Features.Collections
+
 Assert(orders.Each(o => o.Total > 0));        // every item; passes on an empty collection
 Assert(orders.Some(o => o.IsPaid));           // at least one
 Assert(orders.None(o => o.IsCancelled));      // no item

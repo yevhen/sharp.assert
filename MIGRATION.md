@@ -169,7 +169,7 @@ Assert.That(y, Is.EqualTo(10))            → Assert(y == 10);
 Required imports:
 ```csharp
 using static SharpAssert.Sharp;          // For Assert(), Throws<T>()
-using SharpAssert;                        // For custom expectations (IsEquivalentTo, etc.)
+using SharpAssert;                        // For IsEquivalentTo(), Each(), One(), IsExactly()
 using SharpAssert.Features.Collections;  // For IsInAscendingOrder(), AllUnique(), IsSequence(), HasSameItems()
 using SharpAssert.Features.Strings;      // For Matches(), occurrence counting
 using SharpAssert.Features.Proximity;    // For BeCloseTo(), BeApproximately()

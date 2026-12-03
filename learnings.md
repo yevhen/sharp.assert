@@ -150,6 +150,9 @@ This document is organized by topic to consolidate key learnings about the proje
 - **File Linking with MSBuild:** `<Compile Include="..\SharpAssert.IntegrationTests\**\*.cs" Link="..."/>` shares test files without duplication
 - **Wildcard Version References:** `Version="1.0.0-dev*"` allows testing against latest local builds without hardcoding timestamps
 - **Config File Isolation:** Separate `nuget.package-tests.config` with `<clear/>` prevents interference from user/machine level configs
+- **PR Validation Format Check:** Run `dotnet format whitespace` and `dotnet format style` on `SharpAssert.sln`. Full `dotnet format` runs analyzers on the original test sources, which the build does not compile, so it reports NUnit analyzer changes that the build never shows.
+- **Fork Pull Requests:** Workflows from forks get no secrets, no OIDC token and a read-only `GITHUB_TOKEN`. `claude-review` fails on them, and `dorny/test-reporter` must run only for same-repository pull requests.
+- **Local Culture:** On a macOS machine with a non-US region, `EquivalencyFixture.Should_use_culture_invariant_formatting_for_dates` fails on `main` because the equivalency diff formats dates with the current culture. Linux CI does not show it; use `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` to reproduce the CI result.
 
 ## Package Architecture & Structure
 
