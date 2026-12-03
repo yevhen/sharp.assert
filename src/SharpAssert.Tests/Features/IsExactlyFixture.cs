@@ -61,5 +61,19 @@ public class IsExactlyFixture : TestBase
                 "False",
                 "Expected type ArgumentException, but found null.");
         }
+
+        [Test]
+        public void Should_render_full_names_when_short_names_match()
+        {
+            object value = new List<int>();
+            var expectation = value.IsExactly<List<string>>();
+            var context = TestContext("value.IsExactly<List<string>>()");
+
+            var result = expectation.Evaluate(context);
+
+            AssertRendersExactly(result,
+                "False",
+                "Expected type System.Collections.Generic.List`1[System.String], but found System.Collections.Generic.List`1[System.Int32].");
+        }
     }
 }

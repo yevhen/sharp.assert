@@ -15,6 +15,16 @@ public static class TypeExtensions
     public static Expectation IsExactly<T>(this object? value) =>
         Expectation.From(
             () => value?.GetType() == typeof(T),
-            () => [$"Expected type {typeof(T).Name}, but found {value?.GetType().Name ?? "null"}."]
+            () => [TypeMismatch(typeof(T), value?.GetType())]
         );
+
+    static string TypeMismatch(Type expected, Type? actual)
+    {
+        if (actual is null)
+            return $"Expected type {expected.Name}, but found null.";
+
+        return expected.Name == actual.Name
+            ? $"Expected type {expected}, but found {actual}."
+            : $"Expected type {expected.Name}, but found {actual.Name}.";
+    }
 }
