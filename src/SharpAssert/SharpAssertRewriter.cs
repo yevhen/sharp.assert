@@ -27,19 +27,19 @@ public static class SharpAssertRewriter
         return AddFileLineDirective(rewrittenRoot, absoluteFileName);
     }
 
+    static readonly MetadataReference[] References =
+    [
+        MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
+        MetadataReference.CreateFromFile(Path.Combine(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "System.Runtime.dll")),
+        MetadataReference.CreateFromFile(typeof(Enumerable).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(Console).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(Sharp).Assembly.Location)
+    ];
+
     static SemanticModel CreateSemanticModel(SyntaxTree syntaxTree, string? globalUsings)
     {
-        var references = new MetadataReference[]
-        {
-            MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
-            MetadataReference.CreateFromFile(Path.Combine(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "System.Runtime.dll")),
-            MetadataReference.CreateFromFile(typeof(Enumerable).Assembly.Location),
-            MetadataReference.CreateFromFile(typeof(Console).Assembly.Location),
-            MetadataReference.CreateFromFile(typeof(Sharp).Assembly.Location)
-        };
-
         var compilation = CSharpCompilation.Create("RewriterAnalysis")
-            .AddReferences(references)
+            .AddReferences(References)
             .AddSyntaxTrees(syntaxTree);
 
         if (globalUsings is not null)

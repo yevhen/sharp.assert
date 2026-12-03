@@ -8,6 +8,7 @@
 - Fixed `WithoutStrictOrdering()` comparing only the first item of collections whose items have no settable simple properties or differ only in nested members. Items are now paired by full equivalency, and a failure shows the member differences of the items left without a pair. An item with no pair at all is shown as an extra item, or as a missing item with its index in the expected collection. Tests that passed with such differing items now fail.
 - Fixed awaited comparisons of numbers with different types, such as `Assert(await GetLongAsync() == 101)`. Equality failed with two equal values in the message, and `<`, `>` threw `ArgumentException`. Numbers, including `ulong` against an `int` constant and `char` against a number, now compare by value, as in compiled C#; other values still compare with `Equals`.
 - Fixed `Assert(size == 5)` with a `ulong` operand, which did not compile since 1.4.2 (`CS0034`). The rewriter now keeps the conversion that C# applies to a constant operand, also inside `&&` and `||` chains.
+- Sped up the build-time rewriter on large test projects by loading its metadata references once and rewriting source files in parallel. Rewritten output is unchanged.
 
 ## 2.0.0
 
