@@ -137,9 +137,15 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
     void WriteOutputFile(string sourcePath, string content)
     {
         var outputPath = GetOutputPath(sourcePath);
+        if (HasContent(outputPath, content))
+            return;
+
         EnsureDirectoryExists(Path.GetDirectoryName(outputPath)!);
         File.WriteAllText(outputPath, content);
     }
+
+    static bool HasContent(string path, string content) =>
+        File.Exists(path) && File.ReadAllText(path) == content;
 
     string GetOutputPath(string sourcePath)
     {

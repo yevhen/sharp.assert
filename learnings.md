@@ -132,6 +132,9 @@ This document is organized by topic to consolidate key learnings about the proje
 
 ## MSBuild Integration Testing Innovation
 
+- **No Inputs/Outputs on the rewrite target:** a skipped target does not run the task, so `Compile` keeps the original sources while `CoreCompile` can still run. Keep the target always on; the task writes a generated file only when its content changes, so `CoreCompile` stays up to date. `scripts/test-incremental-rewrite.sh` checks both.
+- **Script checks on macOS:** `/usr/bin/env bash` is bash 3.2 there; a failed `[[ ... ]]` does not stop a `set -e` script, and `! command` never stops one in any bash. Use `if ...; then exit 1; fi`. `scripts/test-nunit-output.sh` still has such checks.
+
 - **`ReferenceOutputAssembly="false"` Pattern:** Critical for MSBuild task testing - include rewriter project in build order without assembly reference pollution
 - **Direct `.targets` Import Strategy:** Import `.targets` file directly instead of via NuGet package for true integration testing without packaging overhead
 - **`SharpAssertRewriterPath` Override:** Custom property to point to local development build instead of packaged tools directory (`$(MSBuildThisFileDirectory)..\SharpAssert.Rewriter\bin\$(Configuration)\net9.0\`)

@@ -9,6 +9,7 @@
 - Fixed awaited comparisons of numbers with different types, such as `Assert(await GetLongAsync() == 101)`. Equality failed with two equal values in the message, and `<`, `>` threw `ArgumentException`. Numbers, including `ulong` against an `int` constant and `char` against a number, now compare by value, as in compiled C#; other values still compare with `Equals`.
 - Fixed `Assert(size == 5)` with a `ulong` operand, which did not compile since 1.4.2 (`CS0034`). The rewriter now keeps the conversion that C# applies to a constant operand, also inside `&&` and `||` chains.
 - Sped up the build-time rewriter on large test projects by loading its metadata references once and rewriting source files in parallel. Rewritten output is unchanged.
+- Fixed a build that compiled the original sources without rewritten asserts. When every source file contained `Assert(`, MSBuild skipped the rewrite target as up to date, but still compiled again after a project file or reference change. The target now runs on every build, and the rewriter writes a generated file only when its content changes, so a build without changes does not compile again.
 
 ## 2.0.0
 

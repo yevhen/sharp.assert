@@ -40,6 +40,9 @@ jobs:
     - name: Check NUnit console failure output
       run: ./scripts/test-nunit-output.sh
 
+    - name: Check incremental rewrite
+      run: ./scripts/test-incremental-rewrite.sh
+
     - name: Create Local Package
       run: |
         chmod +x ./scripts/publish-local.sh
