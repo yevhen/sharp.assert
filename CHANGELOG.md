@@ -5,6 +5,7 @@
 - Added `IsSequence(params T[])` to check a collection against items listed inline, in order, and `HasSameItems` to check the same items in any order with duplicates counted. Failures show the differing index, or the missing and extra items.
 - Added `IsExactly<T>()` to check the exact runtime type of any value, including a caught exception.
 - Documented the collection quantifiers in the README. The migration guide now maps `AllSatisfy`, `OnlyContain`, `ContainSingle(pred)`, `WithMessage`, `ThrowExactly` and `BeOfType` to checks with the same meaning.
+- Fixed `WithoutStrictOrdering()` comparing only the first item of collections whose items have no settable simple properties or differ only in nested members. Items are now paired by full equivalency, and a failure shows the member differences of the items left without a pair. Tests that passed with such differing items now fail.
 
 ## 2.0.0
 
