@@ -62,6 +62,8 @@ This document is organized by topic to consolidate key learnings about the proje
 
 ## MSBuild Source Rewriter
 
+- **Constant operands in generic helpers:** `AssertComparison<TLeft, TRight>` and `session.Record<T>` give a literal its natural type (`int`), so `ulong == 5` in the generated lambda is ambiguous (CS0034). Cast a constant operand to its `ConvertedType` at the comparison; keep the recorded value unchanged for diagnostics.
+
 - **Core Technology:** The rewriter is implemented using Roslyn's `CSharpSyntaxRewriter` to perform AST transformation.
 - **Invocation Detection:** Simple and fast identifier matching (`identifier.Identifier.ValueText == "Assert"`) is sufficient to find `Sharp.Assert` calls, avoiding the need for a full semantic model resolution in many cases.
 - **Lambda Creation:** `SyntaxFactory.ParenthesizedLambdaExpression()` is used to wrap the user's expression into a lambda (`() => ...`). The factory produces compact but functionally correct code.

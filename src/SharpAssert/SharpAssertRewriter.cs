@@ -426,7 +426,9 @@ class SharpAssertSyntaxRewriter(SemanticModel semanticModel, string absoluteFile
                 SyntaxFactory.Parameter(SyntaxFactory.Identifier("left")),
                 SyntaxFactory.Parameter(SyntaxFactory.Identifier("right"))
             ])),
-            SyntaxFactory.BinaryExpression(comparison.Kind(), left, right));
+            SyntaxFactory.BinaryExpression(comparison.Kind(),
+                WithConstantConversion(left, comparison.Left),
+                WithConstantConversion(right, comparison.Right)));
 
         var arguments = SyntaxFactory.SeparatedList([
             SyntaxFactory.Argument(GuardExceptionReads(comparison.Left, data)),
@@ -441,6 +443,19 @@ class SharpAssertSyntaxRewriter(SemanticModel semanticModel, string absoluteFile
         var invocation = SyntaxFactory.InvocationExpression(CreateSharpInternalMethodAccess("AssertComparison"))
             .WithArgumentList(SyntaxFactory.ArgumentList(arguments));
         return AddLineDirectives(invocation, node, data.LineNumber);
+    }
+
+    ExpressionSyntax WithConstantConversion(ExpressionSyntax operand, ExpressionSyntax original)
+    {
+        var typeInfo = semanticModel.GetTypeInfo(original);
+        if (!semanticModel.GetConstantValue(original).HasValue ||
+            typeInfo.ConvertedType is null ||
+            SymbolEqualityComparer.Default.Equals(typeInfo.Type, typeInfo.ConvertedType))
+            return operand;
+
+        return SyntaxFactory.CastExpression(
+            SyntaxFactory.ParseTypeName(typeInfo.ConvertedType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)),
+            SyntaxFactory.ParenthesizedExpression(operand.WithoutTrivia()));
     }
 
     InvocationExpressionSyntax RewriteToExpectation(InvocationExpressionSyntax node)
@@ -588,7 +603,9 @@ class SharpAssertSyntaxRewriter(SemanticModel semanticModel, string absoluteFile
             var right = Capture(binary.Right, ref count);
             if (left is null || right is null)
                 return null;
-            body = binary.WithLeft(left).WithRight(right);
+            body = binary
+                .WithLeft(WithConstantConversion(left, binary.Left))
+                .WithRight(WithConstantConversion(right, binary.Right));
         }
         else if (expression is BinaryExpressionSyntax && semanticModel.GetTypeInfo(expression).Type?.SpecialType == SpecialType.System_Boolean)
             return null;
