@@ -29,7 +29,6 @@
         ProjectDir="$(MSBuildProjectDirectory)"
         IntermediateDir="$(IntermediateOutputPath)"
         OutputDir="$(IntermediateOutputPath)SharpRewritten"
-        LangVersion="$(LangVersion)"
         DefineConstants="$(DefineConstants)">
       <Output TaskParameter="GeneratedFiles" ItemName="_SharpRewrittenFiles" />
       <Output TaskParameter="ProcessedSourceFiles" ItemName="_SharpProcessedSources" />

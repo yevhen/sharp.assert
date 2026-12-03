@@ -3,15 +3,6 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace SharpAssert;
 
-enum ProcessingStatus
-{
-    Skipped,      // File contains no Assert calls or is a generated file
-    Processed,    // File contained Assert calls and was rewritten
-    Generated     // File was copied unchanged but needs to be in output
-}
-
-record ProcessingResult(ProcessingStatus Status, string OutputPath);
-
 public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
 {
     [Required]
@@ -23,7 +14,6 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
     [Required]
     public string IntermediateDir { get; set; } = string.Empty;
     public string OutputDir { get; set; } = string.Empty;
-    public string LangVersion { get; set; } = "latest";
     public string DefineConstants { get; set; } = string.Empty;
 
     [Output]
@@ -51,38 +41,20 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
 
         LogDiagnostics($"Project directory: {ProjectDir}");
         LogDiagnostics($"Output directory: {OutputDir}");
-        LogDiagnostics($"Language version: {LangVersion}");
 
         EnsureDirectoryExists(OutputDir);
 
         var options = new RewriteOptions { GlobalUsings = ReadGlobalUsings(), ParseOptions = CreateParseOptions() };
-        var generatedFiles = new List<ITaskItem>();
-        var processedSourceFiles = new List<ITaskItem>();
-        var fileMappings = new Dictionary<string, string>();
-        var processedCount = 0;
-        var skippedCount = 0;
-        var generatedFilesCount = 0;
+        var outputPaths = new string?[Sources.Length];
+        Parallel.For(0, Sources.Length, i => outputPaths[i] = ProcessSourceFile(Sources[i].ItemSpec, options));
 
-        var results = new ProcessingResult[Sources.Length];
-        Parallel.For(0, Sources.Length, i => results[i] = ProcessSourceFile(Sources[i].ItemSpec, options));
+        var rewritten = Sources.Zip(outputPaths, (source, output) => (source, output))
+            .Where(each => each.output is not null)
+            .ToArray();
+        ProcessedSourceFiles = rewritten.Select(each => each.source).ToArray();
+        GeneratedFiles = rewritten.Select(each => (ITaskItem)new Microsoft.Build.Utilities.TaskItem(each.output)).ToArray();
 
-        for (var i = 0; i < Sources.Length; i++)
-        {
-            var sourceItem = Sources[i];
-            var result = results[i];
-
-            if (result.Status == ProcessingStatus.Processed)
-                processedSourceFiles.Add(sourceItem);
-
-            UpdateCounters(result.Status, ref processedCount, ref skippedCount, ref generatedFilesCount);
-            AddToGeneratedFiles(result, sourceItem.ItemSpec, generatedFiles, fileMappings);
-        }
-
-        GeneratedFiles = generatedFiles.ToArray();
-        ProcessedSourceFiles = processedSourceFiles.ToArray();
-
-        Log.LogMessage(MessageImportance.Normal, $"SharpAssert: Processed {processedCount} files with rewrites");
-        LogDiagnostics($"Generated {GeneratedFiles.Length} output files for MSBuild tracking");
+        Log.LogMessage(MessageImportance.Normal, $"SharpAssert: Processed {ProcessedSourceFiles.Length} files with rewrites");
 
         return true;
     }
@@ -96,38 +68,6 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
         FallbackToOriginalFiles();
     }
 
-    void UpdateCounters(ProcessingStatus status, ref int processedCount, ref int skippedCount, ref int generatedFilesCount)
-    {
-        switch (status)
-        {
-            case ProcessingStatus.Processed:
-                processedCount++;
-                break;
-            case ProcessingStatus.Skipped:
-                skippedCount++;
-                break;
-            case ProcessingStatus.Generated:
-                generatedFilesCount++;
-                break;
-        }
-    }
-
-    void AddToGeneratedFiles(
-        ProcessingResult result,
-        string sourcePath,
-        List<ITaskItem> generatedFiles,
-        Dictionary<string, string> fileMappings)
-    {
-        if (string.IsNullOrEmpty(result.OutputPath))
-            return;
-
-        fileMappings[sourcePath] = result.OutputPath;
-        generatedFiles.Add(new Microsoft.Build.Utilities.TaskItem(result.OutputPath));
-
-        LogDiagnostics($"Mapped: {Path.GetRelativePath(ProjectDir, sourcePath)} → " +
-                               $"{Path.GetRelativePath(ProjectDir, result.OutputPath)}");
-    }
-
     static void EnsureDirectoryExists(string directory)
     {
         if (!Directory.Exists(directory))
@@ -136,9 +76,8 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
 
     static bool ContainsAssertCalls(string sourceContent) => sourceContent.Contains("Assert(");
 
-    void WriteOutputFile(string sourcePath, string content)
+    static void WriteOutputFile(string outputPath, string content)
     {
-        var outputPath = GetOutputPath(sourcePath);
         if (HasContent(outputPath, content))
             return;
 
@@ -163,7 +102,7 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
             {
                 var sourcePath = sourceItem.ItemSpec;
                 var sourceContent = File.ReadAllText(sourcePath);
-                WriteOutputFile(sourcePath, sourceContent);
+                WriteOutputFile(GetOutputPath(sourcePath), sourceContent);
             }
             catch
             {
@@ -188,98 +127,75 @@ public class SharpLambdaRewriteTask : Microsoft.Build.Utilities.Task
         CSharpParseOptions.Default.WithPreprocessorSymbols(
             DefineConstants.Split([';', ',', ' '], StringSplitOptions.RemoveEmptyEntries));
 
-    ProcessingResult ProcessSourceFile(string sourcePath, RewriteOptions options)
+    string? ProcessSourceFile(string sourcePath, RewriteOptions options)
     {
         try
         {
-            return ProcessSourceFileInternal(sourcePath, options);
+            return RewriteSourceFile(sourcePath, options);
         }
         catch (Exception ex)
         {
             Log.LogWarning($"Failed to process {sourcePath}: {ex.Message}");
             LogDiagnostics($"Processing error for {sourcePath}: {ex}");
-            return new ProcessingResult(ProcessingStatus.Skipped, string.Empty);
+            return null;
         }
     }
 
-    ProcessingResult ProcessSourceFileInternal(string sourcePath, RewriteOptions options)
+    string? RewriteSourceFile(string sourcePath, RewriteOptions options)
     {
         var relativePath = Path.GetRelativePath(ProjectDir, sourcePath);
         LogDiagnostics($"Processing: {relativePath}");
 
-        if (IsGeneratedFile(sourcePath))
-        {
-            LogDiagnostics($"Skipping generated file: {relativePath}");
-            return new ProcessingResult(ProcessingStatus.Skipped, string.Empty);
-        }
+        if (IsGeneratedByFileName(sourcePath))
+            return Skip($"Skipping generated file: {relativePath}");
 
         var sourceContent = File.ReadAllText(sourcePath);
         if (!ContainsAssertCalls(sourceContent))
-        {
-            LogDiagnostics($"No Assert calls found, skipping: {relativePath}");
-            return new ProcessingResult(ProcessingStatus.Skipped, string.Empty);
-        }
+            return Skip($"No Assert calls found, skipping: {relativePath}");
 
-        var absoluteSourcePath = Path.GetFullPath(sourcePath);
-        LogDiagnostics($"Using absolute path for rewriter: {absoluteSourcePath}");
+        if (IsGeneratedByContent(sourceContent))
+            return Skip($"Skipping generated file: {relativePath}");
 
-        var rewrittenContent = SharpAssertRewriter.Rewrite(sourceContent, absoluteSourcePath, options);
+        var rewrittenContent = SharpAssertRewriter.Rewrite(sourceContent, Path.GetFullPath(sourcePath), options);
         if (rewrittenContent == sourceContent)
-        {
-            LogDiagnostics($"No Assert calls found, skipping: {relativePath}");
-            return new ProcessingResult(ProcessingStatus.Skipped, string.Empty);
-        }
+            return Skip($"No Assert calls found, skipping: {relativePath}");
 
-        return ProcessRewrittenContent(sourcePath, relativePath, rewrittenContent);
-    }
-
-    ProcessingResult ProcessRewrittenContent(string sourcePath, string relativePath, string rewrittenContent)
-    {
         LogDiagnostics($"Rewrote Assert calls: {relativePath}");
 
         var outputPath = GetOutputPath(sourcePath);
-        WriteOutputFile(sourcePath, rewrittenContent);
-
-        return new ProcessingResult(ProcessingStatus.Processed, outputPath);
+        WriteOutputFile(outputPath, rewrittenContent);
+        return outputPath;
     }
 
-    bool IsGeneratedFile(string filePath) =>
-        IsGeneratedByFileName(filePath) || IsGeneratedByContent(filePath);
+    string? Skip(string reason)
+    {
+        LogDiagnostics(reason);
+        return null;
+    }
 
-    bool IsGeneratedByFileName(string filePath)
+    static bool IsGeneratedByFileName(string filePath)
     {
         var fileName = Path.GetFileName(filePath);
 
         return IsCommonGeneratedFile(fileName) || HasGeneratedFilePattern(fileName);
     }
 
-    bool IsCommonGeneratedFile(string fileName) =>
-        fileName.EndsWith(".AssemblyInfo.cs", System.StringComparison.OrdinalIgnoreCase) ||
-        fileName.EndsWith(".AssemblyAttributes.cs", System.StringComparison.OrdinalIgnoreCase) ||
-        fileName.EndsWith(".GlobalUsings.g.cs", System.StringComparison.OrdinalIgnoreCase) ||
+    static bool IsCommonGeneratedFile(string fileName) =>
+        fileName.EndsWith(".AssemblyInfo.cs", StringComparison.OrdinalIgnoreCase) ||
+        fileName.EndsWith(".AssemblyAttributes.cs", StringComparison.OrdinalIgnoreCase) ||
+        fileName.EndsWith(".GlobalUsings.g.cs", StringComparison.OrdinalIgnoreCase) ||
         fileName.Contains("Microsoft.NET.Test.Sdk.Program.cs");
 
-    bool HasGeneratedFilePattern(string fileName) =>
+    static bool HasGeneratedFilePattern(string fileName) =>
         fileName.Contains(".g.cs") ||
         fileName.Contains(".designer.") ||
         fileName.Contains(".generated.");
 
-    bool IsGeneratedByContent(string filePath)
-    {
-        try
-        {
-            var content = File.ReadAllText(filePath);
-            return content.Contains("<auto-generated") ||
-                   content.Contains("// <auto-generated>") ||
-                   (content.Contains("#pragma warning disable") && content.Contains("generated"));
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    static bool IsGeneratedByContent(string content) =>
+        content.Contains("<auto-generated") ||
+        content.Contains("// <auto-generated>") ||
+        (content.Contains("#pragma warning disable") && content.Contains("generated"));
 
     void LogDiagnostics(string message) =>
-        // Only log diagnostic messages when MSBuild verbosity is detailed or diagnostic
         Log.LogMessage(MessageImportance.Low, $"SharpAssert: {message}");
 }
