@@ -6,6 +6,7 @@
 - Added `IsExactly<T>()` to check the exact runtime type of any value, including a caught exception.
 - Documented the collection quantifiers in the README. The migration guide now maps `AllSatisfy`, `OnlyContain`, `ContainSingle(pred)`, `WithMessage`, `ThrowExactly` and `BeOfType` to checks with the same meaning.
 - Fixed `WithoutStrictOrdering()` comparing only the first item of collections whose items have no settable simple properties or differ only in nested members. Items are now paired by full equivalency, and a failure shows the member differences of the items left without a pair. Tests that passed with such differing items now fail.
+- Fixed awaited comparisons of numbers with different types, such as `Assert(await GetLongAsync() == 101)`. Equality failed with two equal values in the message, and `<`, `>` threw `ArgumentException`. Numbers now compare by value, as in compiled C#; other values still compare with `Equals`.
 
 ## 2.0.0
 
